@@ -3,360 +3,175 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Webhook Inspector</title>
+  <title>User Metadata Dashboard</title>
   <style>
     :root {
-      --bg: #0a0a0f;
-      --surface: #12121a;
-      --surface-2: #1a1a25;
-      --border: #2a2a3a;
-      --text: #e4e4ef;
-      --text-dim: #8888a0;
-      --accent: #6c5ce7;
-      --accent-glow: rgba(108, 92, 231, 0.15);
-      --green: #00b894;
-      --orange: #fdcb6e;
-      --red: #e17055;
-      --blue: #74b9ff;
-      --cyan: #81ecec;
-      --pink: #fd79a8;
+      --bg: #0a0a0f; --surface: #12121a; --surface-2: #1a1a25;
+      --border: #2a2a3a; --text: #e4e4ef; --text-dim: #8888a0;
+      --accent: #6c5ce7; --accent-glow: rgba(108,92,231,0.15);
+      --green: #00b894; --orange: #fdcb6e; --red: #e17055;
+      --blue: #74b9ff; --cyan: #81ecec; --pink: #fd79a8;
       --radius: 8px;
-      --mono: "SF Mono", "Cascadia Code", "Fira Code", "JetBrains Mono", monospace;
+      --mono: "SF Mono","Cascadia Code","Fira Code","JetBrains Mono",monospace;
     }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      height: 100vh;
-      overflow: hidden;
-    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
 
-    .app {
-      display: grid;
-      grid-template-rows: 56px 1fr;
-      grid-template-columns: 380px 1fr;
-      height: 100vh;
-    }
+    .app{display:grid;grid-template-rows:56px 1fr;grid-template-columns:340px 1fr;height:100vh}
 
     /* Header */
-    .header {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 20px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-    .header-left { display: flex; align-items: center; gap: 12px; }
-    .logo { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
-    .logo span { color: var(--accent); }
-    .status-badge {
-      display: flex; align-items: center; gap: 6px; font-size: 12px;
-      padding: 4px 10px; border-radius: 20px;
-      background: var(--surface-2); border: 1px solid var(--border);
-    }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
-    .status-dot.connected {
-      background: var(--green);
-      box-shadow: 0 0 8px rgba(0, 184, 148, 0.5);
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
-    .header-right { display: flex; align-items: center; gap: 10px; }
-    .stats { display: flex; gap: 16px; font-size: 13px; color: var(--text-dim); }
-    .stats strong { color: var(--text); }
-    .btn {
-      padding: 6px 14px; border-radius: var(--radius);
-      border: 1px solid var(--border); background: var(--surface-2);
-      color: var(--text); font-size: 13px; cursor: pointer; transition: all 0.15s;
-    }
-    .btn:hover { background: var(--border); }
-    .btn-danger { border-color: var(--red); color: var(--red); }
-    .btn-danger:hover { background: rgba(225,112,85,0.15); }
-    .btn-accent { border-color: var(--accent); color: var(--accent); }
-    .btn-accent:hover { background: var(--accent-glow); }
-    .btn-green { border-color: var(--green); color: var(--green); }
-    .btn-green:hover { background: rgba(0,184,148,0.15); }
+    .header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--border)}
+    .header-left{display:flex;align-items:center;gap:12px}
+    .logo{font-size:18px;font-weight:700;letter-spacing:-0.5px}
+    .logo span{color:var(--accent)}
+    .status-badge{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:20px;background:var(--surface-2);border:1px solid var(--border)}
+    .status-dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+    .status-dot.connected{background:var(--green);box-shadow:0 0 8px rgba(0,184,148,0.5);animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+    .header-right{display:flex;align-items:center;gap:10px}
+    .stats{display:flex;gap:16px;font-size:13px;color:var(--text-dim)}
+    .stats strong{color:var(--text)}
+    .btn{padding:6px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;cursor:pointer;transition:all .15s}
+    .btn:hover{background:var(--border)}
+    .btn-danger{border-color:var(--red);color:var(--red)}.btn-danger:hover{background:rgba(225,112,85,.15)}
+    .btn-accent{border-color:var(--accent);color:var(--accent)}.btn-accent:hover{background:var(--accent-glow)}
+    .btn-green{border-color:var(--green);color:var(--green)}.btn-green:hover{background:rgba(0,184,148,.15)}
 
-    /* Request List */
-    .request-list {
-      border-right: 1px solid var(--border);
-      overflow-y: auto; background: var(--surface);
-    }
-    .list-header {
-      position: sticky; top: 0; background: var(--surface);
-      padding: 12px 16px; border-bottom: 1px solid var(--border);
-      font-size: 12px; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.5px; color: var(--text-dim);
-      display: flex; justify-content: space-between; z-index: 2;
-    }
-    .request-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 12px 16px; border-bottom: 1px solid var(--border);
-      cursor: pointer; transition: background 0.1s;
-    }
-    .request-item:hover { background: var(--surface-2); }
-    .request-item.active { background: var(--accent-glow); border-left: 3px solid var(--accent); }
-    .request-item.new-entry { animation: slideIn 0.3s ease-out; }
-    @keyframes slideIn { from{transform:translateX(-20px);opacity:0} to{transform:translateX(0);opacity:1} }
-    .method-badge {
-      font-family: var(--mono); font-size: 11px; font-weight: 700;
-      padding: 3px 8px; border-radius: 4px; min-width: 52px;
-      text-align: center; flex-shrink: 0;
-    }
-    .method-GET { background: rgba(0,184,148,0.15); color: var(--green); }
-    .method-POST { background: rgba(116,185,255,0.15); color: var(--blue); }
-    .method-PUT { background: rgba(253,203,110,0.15); color: var(--orange); }
-    .method-PATCH { background: rgba(129,236,236,0.15); color: var(--cyan); }
-    .method-DELETE { background: rgba(225,112,85,0.15); color: var(--red); }
-    .method-HEAD { background: rgba(253,121,168,0.15); color: var(--pink); }
-    .method-OPTIONS { background: rgba(108,92,231,0.15); color: var(--accent); }
-    .request-info { flex: 1; min-width: 0; }
-    .request-path {
-      font-family: var(--mono); font-size: 13px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .request-meta { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
-    .request-size { font-family: var(--mono); font-size: 11px; color: var(--text-dim); flex-shrink: 0; }
+    /* User list (left) */
+    .user-list{border-right:1px solid var(--border);overflow-y:auto;background:var(--surface)}
+    .list-header{position:sticky;top:0;background:var(--surface);padding:12px 16px;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-dim);display:flex;justify-content:space-between;z-index:2}
+    .user-item{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+    .user-item:hover{background:var(--surface-2)}
+    .user-item.active{background:var(--accent-glow);border-left:3px solid var(--accent)}
+    .user-item.new-entry{animation:slideIn .3s ease-out}
+    @keyframes slideIn{from{transform:translateX(-20px);opacity:0}to{transform:translateX(0);opacity:1}}
+    .user-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;text-transform:uppercase}
+    .user-info{flex:1;min-width:0}
+    .user-id{font-family:var(--mono);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+    .user-meta{font-size:11px;color:var(--text-dim);margin-top:2px}
+    .user-count{font-family:var(--mono);font-size:11px;color:var(--text-dim);background:var(--surface-2);padding:2px 8px;border-radius:10px;flex-shrink:0}
 
-    .svc-badge {
-      font-size: 9px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.5px; padding: 2px 6px; border-radius: 3px;
-      flex-shrink: 0; max-width: 80px; overflow: hidden;
-      text-overflow: ellipsis; white-space: nowrap;
-    }
-    .svc-badge.verified { background: rgba(0,184,148,0.2); color: var(--green); }
-    .svc-badge.unverified { background: rgba(225,112,85,0.2); color: var(--red); }
-    .svc-badge.unknown { background: rgba(136,136,160,0.2); color: var(--text-dim); }
+    /* Detail panel (right) */
+    .detail-panel{overflow-y:auto}
+    .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-dim);gap:16px}
+    .empty-state p{font-size:14px;max-width:380px;text-align:center;line-height:1.6}
+    .webhook-url-box{font-family:var(--mono);font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;color:var(--accent);user-select:all;cursor:pointer}
 
-    /* Detail Panel */
-    .detail-panel { overflow-y: auto; }
-    .empty-state {
-      display: flex; flex-direction: column; align-items: center;
-      justify-content: center; height: 100%; color: var(--text-dim); gap: 16px;
-    }
-    .empty-state-icon { font-size: 48px; opacity: 0.3; }
-    .empty-state p { font-size: 14px; max-width: 360px; text-align: center; line-height: 1.6; }
-    .webhook-url-box {
-      font-family: var(--mono); font-size: 13px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 10px 16px;
-      color: var(--accent); user-select: all; cursor: pointer;
-    }
+    /* User detail header */
+    .user-detail-header{padding:20px 24px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px}
+    .user-detail-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;text-transform:uppercase}
+    .user-detail-info{flex:1}
+    .user-detail-id{font-family:var(--mono);font-size:18px;font-weight:700}
+    .user-detail-stats{font-size:12px;color:var(--text-dim);margin-top:4px;display:flex;gap:16px}
 
-    .detail-header {
-      padding: 20px 24px; background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 12px;
-    }
-    .detail-header .method-badge { font-size: 14px; padding: 5px 12px; }
-    .detail-header-info { flex: 1; }
-    .detail-path { font-family: var(--mono); font-size: 15px; word-break: break-all; }
-    .detail-timestamp { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
-    .detail-sections { padding: 16px 24px; display: flex; flex-direction: column; gap: 16px; }
-    .detail-section {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); overflow: hidden;
-    }
-    .section-title {
-      padding: 10px 16px; font-size: 12px; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim);
-      background: var(--surface-2); border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .section-count { background: var(--border); padding: 1px 8px; border-radius: 10px; font-size: 11px; }
-    .kv-table { width: 100%; border-collapse: collapse; }
-    .kv-table tr { border-bottom: 1px solid var(--border); }
-    .kv-table tr:last-child { border-bottom: none; }
-    .kv-table td { padding: 8px 16px; font-family: var(--mono); font-size: 12px; vertical-align: top; }
-    .kv-key { color: var(--cyan); white-space: nowrap; width: 1%; padding-right: 24px; font-weight: 600; }
-    .kv-value { color: var(--text); word-break: break-all; }
-    .body-content {
-      padding: 16px; font-family: var(--mono); font-size: 13px;
-      line-height: 1.6; white-space: pre-wrap; word-break: break-all;
-      max-height: 500px; overflow-y: auto;
-    }
-    .json-key { color: var(--cyan); }
-    .json-string { color: var(--green); }
-    .json-number { color: var(--orange); }
-    .json-boolean { color: var(--pink); }
-    .json-null { color: var(--text-dim); }
-    .empty-section { padding: 16px; font-size: 13px; color: var(--text-dim); font-style: italic; }
+    /* Entry timeline */
+    .entries-container{padding:16px 24px}
+    .entry-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+    .entry-card.new-card{animation:fadeSlide .3s ease-out}
+    @keyframes fadeSlide{from{transform:translateY(-10px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .entry-header{padding:10px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;font-size:12px}
+    .entry-time{color:var(--text-dim);font-family:var(--mono)}
+    .entry-method{font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px}
+    .entry-method.POST{background:rgba(116,185,255,.15);color:var(--blue)}
+    .entry-method.GET{background:rgba(0,184,148,.15);color:var(--green)}
+    .entry-method.PUT{background:rgba(253,203,110,.15);color:var(--orange)}
+    .entry-method.PATCH{background:rgba(129,236,236,.15);color:var(--cyan)}
+    .entry-method.DELETE{background:rgba(225,112,85,.15);color:var(--red)}
+    .entry-path{font-family:var(--mono);font-size:12px;color:var(--text-dim);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .entry-svc{font-size:10px;background:rgba(0,184,148,.15);color:var(--green);padding:2px 6px;border-radius:3px;font-weight:600}
+    .entry-size{font-family:var(--mono);font-size:11px;color:var(--text-dim)}
+    .entry-toggle{padding:0 16px;border:none;background:none;color:var(--accent);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;margin-left:auto}
+    .entry-body{border-top:1px solid var(--border)}
+
+    /* Sections inside entry */
+    .entry-section{border-bottom:1px solid var(--border)}
+    .entry-section:last-child{border-bottom:none}
+    .entry-section-title{padding:8px 16px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-dim);background:rgba(26,26,37,.5);display:flex;justify-content:space-between;cursor:pointer}
+    .entry-section-title:hover{background:var(--surface-2)}
+    .entry-section-body{display:none}
+    .entry-section-body.open{display:block}
+    .kv-table{width:100%;border-collapse:collapse}
+    .kv-table tr{border-bottom:1px solid var(--border)}
+    .kv-table tr:last-child{border-bottom:none}
+    .kv-table td{padding:6px 16px;font-family:var(--mono);font-size:11px;vertical-align:top}
+    .kv-key{color:var(--cyan);white-space:nowrap;width:1%;padding-right:20px;font-weight:600}
+    .kv-value{color:var(--text);word-break:break-all}
+    .body-content{padding:12px 16px;font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-all;max-height:400px;overflow-y:auto}
+    .json-key{color:var(--cyan)}.json-string{color:var(--green)}.json-number{color:var(--orange)}.json-boolean{color:var(--pink)}.json-null{color:var(--text-dim)}
+    .empty-section{padding:12px 16px;font-size:12px;color:var(--text-dim);font-style:italic}
+
+    /* Metadata preview (the main body, always visible) */
+    .metadata-preview{padding:12px 16px;font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow-y:auto;border-top:1px solid var(--border)}
 
     /* Scrollbar */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
 
     /* Toast */
-    .toast {
-      position: fixed; bottom: 20px; right: 20px;
-      background: var(--surface); border: 1px solid var(--accent);
-      border-radius: var(--radius); padding: 10px 16px;
-      font-size: 13px; color: var(--accent); z-index: 300;
-      animation: toastIn 0.3s ease-out; pointer-events: none;
-    }
-    @keyframes toastIn { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
-    .toast.fade-out { animation: toastOut 0.3s ease-in forwards; }
-    @keyframes toastOut { to{transform:translateY(20px);opacity:0} }
+    .toast{position:fixed;bottom:20px;right:20px;background:var(--surface);border:1px solid var(--accent);border-radius:var(--radius);padding:10px 16px;font-size:13px;color:var(--accent);z-index:300;animation:toastIn .3s ease-out;pointer-events:none}
+    @keyframes toastIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .toast.fade-out{animation:toastOut .3s ease-in forwards}
+    @keyframes toastOut{to{transform:translateY(20px);opacity:0}}
 
-    /* ---- Modal ---- */
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
-      backdrop-filter: blur(4px); z-index: 200;
-      display: flex; align-items: center; justify-content: center;
-      animation: fadeIn 0.2s ease-out;
-    }
-    .modal-overlay.hidden { display: none; }
-    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-    .modal {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; width: 720px; max-height: 88vh;
-      overflow-y: auto; animation: modalSlide 0.25s ease-out;
-    }
-    @keyframes modalSlide { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
-    .modal-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 20px 24px; border-bottom: 1px solid var(--border);
-    }
-    .modal-header h2 { font-size: 18px; font-weight: 700; }
-    .modal-close {
-      width: 32px; height: 32px; border-radius: 6px;
-      border: 1px solid var(--border); background: var(--surface-2);
-      color: var(--text-dim); font-size: 18px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .modal-close:hover { background: var(--border); color: var(--text); }
-    .modal-tabs {
-      display: flex; gap: 4px; padding: 0 24px;
-      border-bottom: 1px solid var(--border);
-    }
-    .modal-tab {
-      padding: 10px 16px; font-size: 13px; font-weight: 600;
-      color: var(--text-dim); border: none; background: none;
-      cursor: pointer; border-bottom: 2px solid transparent;
-    }
-    .modal-tab:hover { color: var(--text); }
-    .modal-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-    .modal-body { padding: 24px; }
+    /* Modal */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s ease-out}
+    .modal-overlay.hidden{display:none}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;width:720px;max-height:88vh;overflow-y:auto;animation:modalSlide .25s ease-out}
+    @keyframes modalSlide{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border)}
+    .modal-header h2{font-size:18px;font-weight:700}
+    .modal-close{width:32px;height:32px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-dim);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .modal-close:hover{background:var(--border);color:var(--text)}
+    .modal-tabs{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--border)}
+    .modal-tab{padding:10px 16px;font-size:13px;font-weight:600;color:var(--text-dim);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent}
+    .modal-tab:hover{color:var(--text)}.modal-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+    .modal-body{padding:24px}
+    .cfg-section{margin-bottom:20px}.cfg-section:last-child{margin-bottom:0}
+    .cfg-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-dim);margin-bottom:6px}
+    .cfg-value{font-family:var(--mono);font-size:13px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;color:var(--cyan);display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .cfg-value code{word-break:break-all;flex:1}
+    .cfg-copy{padding:4px 10px;font-size:11px;border-radius:4px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-dim);cursor:pointer;flex-shrink:0}
+    .cfg-copy:hover{background:var(--border);color:var(--text)}
+    .cfg-note{font-size:13px;line-height:1.6;color:var(--text-dim);padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius)}
+    .cfg-note li{margin-bottom:4px;margin-left:16px}
+    .cfg-step{display:flex;gap:12px;margin-bottom:16px}.cfg-step:last-child{margin-bottom:0}
+    .step-num{width:24px;height:24px;border-radius:50%;background:var(--accent);color:white;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .step-body{flex:1}.step-body h4{font-size:14px;margin-bottom:4px}.step-body p{font-size:13px;color:var(--text-dim);line-height:1.5}
+    .step-body code{font-family:var(--mono);font-size:12px;background:var(--bg);padding:2px 6px;border-radius:3px;color:var(--cyan)}
+    .cfg-code-block{font-family:var(--mono);font-size:12px;line-height:1.5;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px;color:var(--text);white-space:pre-wrap;word-break:break-all;position:relative}
+    .cfg-code-block .cfg-copy{position:absolute;top:8px;right:8px}
 
-    .cfg-section { margin-bottom: 20px; }
-    .cfg-section:last-child { margin-bottom: 0; }
-    .cfg-label {
-      font-size: 11px; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.5px; color: var(--text-dim); margin-bottom: 6px;
-    }
-    .cfg-value {
-      font-family: var(--mono); font-size: 13px;
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 10px 14px; color: var(--cyan);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .cfg-value code { word-break: break-all; flex: 1; }
-    .cfg-copy {
-      padding: 4px 10px; font-size: 11px; border-radius: 4px;
-      border: 1px solid var(--border); background: var(--surface-2);
-      color: var(--text-dim); cursor: pointer; flex-shrink: 0;
-    }
-    .cfg-copy:hover { background: var(--border); color: var(--text); }
-    .cfg-note {
-      font-size: 13px; line-height: 1.6; color: var(--text-dim);
-      padding: 10px 14px; background: var(--bg); border: 1px solid var(--border);
-      border-radius: var(--radius);
-    }
-    .cfg-note li { margin-bottom: 4px; margin-left: 16px; }
-    .cfg-step { display: flex; gap: 12px; margin-bottom: 16px; }
-    .cfg-step:last-child { margin-bottom: 0; }
-    .step-num {
-      width: 24px; height: 24px; border-radius: 50%; background: var(--accent);
-      color: white; font-size: 12px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .step-body { flex: 1; }
-    .step-body h4 { font-size: 14px; margin-bottom: 4px; }
-    .step-body p { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
-    .step-body code {
-      font-family: var(--mono); font-size: 12px;
-      background: var(--bg); padding: 2px 6px; border-radius: 3px; color: var(--cyan);
-    }
-    .cfg-code-block {
-      font-family: var(--mono); font-size: 12px; line-height: 1.5;
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; color: var(--text);
-      white-space: pre-wrap; word-break: break-all; position: relative;
-    }
-    .cfg-code-block .cfg-copy {
-      position: absolute; top: 8px; right: 8px;
-    }
+    /* Service cards */
+    .svc-list{display:flex;flex-direction:column;gap:8px}
+    .svc-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:12px}
+    .svc-card-info{flex:1;min-width:0}
+    .svc-card-name{font-weight:600;font-size:14px}
+    .svc-card-url{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .svc-card-meta{font-size:11px;color:var(--text-dim);margin-top:2px}
+    .svc-card-status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;text-transform:uppercase;flex-shrink:0}
+    .svc-card-status.verified{background:rgba(0,184,148,.15);color:var(--green)}
+    .svc-card-status.pending{background:rgba(253,203,110,.15);color:var(--orange)}
+    .svc-card-actions{display:flex;gap:6px;flex-shrink:0}
+    .svc-card-actions button{padding:4px 8px;font-size:11px;border-radius:4px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-dim);cursor:pointer}
+    .svc-card-actions button:hover{background:var(--border);color:var(--text)}
+    .svc-card-actions .del-btn{border-color:var(--red);color:var(--red)}.svc-card-actions .del-btn:hover{background:rgba(225,112,85,.15)}
+    .svc-empty{padding:24px;text-align:center;color:var(--text-dim);font-size:13px;font-style:italic}
 
-    /* Services list in modal */
-    .svc-list { display: flex; flex-direction: column; gap: 8px; }
-    .svc-card {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 12px 16px;
-      display: flex; align-items: center; gap: 12px;
-    }
-    .svc-card-info { flex: 1; min-width: 0; }
-    .svc-card-name { font-weight: 600; font-size: 14px; }
-    .svc-card-url {
-      font-family: var(--mono); font-size: 11px;
-      color: var(--text-dim); margin-top: 2px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .svc-card-meta { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
-    .svc-card-status {
-      font-size: 11px; font-weight: 700; padding: 4px 10px;
-      border-radius: 4px; text-transform: uppercase; flex-shrink: 0;
-    }
-    .svc-card-status.verified { background: rgba(0,184,148,0.15); color: var(--green); }
-    .svc-card-status.pending { background: rgba(253,203,110,0.15); color: var(--orange); }
-    .svc-card-actions { display: flex; gap: 6px; flex-shrink: 0; }
-    .svc-card-actions button {
-      padding: 4px 8px; font-size: 11px; border-radius: 4px;
-      border: 1px solid var(--border); background: var(--surface-2);
-      color: var(--text-dim); cursor: pointer;
-    }
-    .svc-card-actions button:hover { background: var(--border); color: var(--text); }
-    .svc-card-actions .del-btn { border-color: var(--red); color: var(--red); }
-    .svc-card-actions .del-btn:hover { background: rgba(225,112,85,0.15); }
-    .svc-empty {
-      padding: 24px; text-align: center; color: var(--text-dim);
-      font-size: 13px; font-style: italic;
-    }
-
-    /* Register form inside modal */
-    .reg-form { display: flex; flex-direction: column; gap: 12px; }
-    .reg-row { display: flex; gap: 10px; }
-    .reg-input {
-      flex: 1; padding: 8px 12px; font-size: 13px;
-      font-family: var(--mono); background: var(--bg);
-      border: 1px solid var(--border); border-radius: var(--radius);
-      color: var(--text); outline: none;
-    }
-    .reg-input:focus { border-color: var(--accent); }
-    .reg-input::placeholder { color: var(--text-dim); }
-    .btn-primary {
-      padding: 8px 20px; border-radius: var(--radius);
-      border: none; background: var(--accent); color: white;
-      font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .btn-primary:hover { opacity: 0.9; }
-    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-    .reg-result {
-      font-size: 13px; line-height: 1.5; padding: 12px;
-      border-radius: var(--radius); margin-top: 4px;
-    }
-    .reg-result.success { background: rgba(0,184,148,0.1); border: 1px solid rgba(0,184,148,0.3); color: var(--green); }
-    .reg-result.error { background: rgba(225,112,85,0.1); border: 1px solid rgba(225,112,85,0.3); color: var(--red); }
+    /* Register form */
+    .reg-input{width:100%;padding:8px 12px;font-size:13px;font-family:var(--mono);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);outline:none;margin-bottom:12px}
+    .reg-input:focus{border-color:var(--accent)}.reg-input::placeholder{color:var(--text-dim)}
+    .btn-primary{padding:8px 20px;border-radius:var(--radius);border:none;background:var(--accent);color:white;font-size:13px;font-weight:600;cursor:pointer}
+    .btn-primary:hover{opacity:.9}.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+    .reg-result{font-size:13px;line-height:1.5;padding:12px;border-radius:var(--radius);margin-top:8px}
+    .reg-result.success{background:rgba(0,184,148,.1);border:1px solid rgba(0,184,148,.3);color:var(--green)}
+    .reg-result.error{background:rgba(225,112,85,.1);border:1px solid rgba(225,112,85,.3);color:var(--red)}
   </style>
 </head>
 <body>
   <div class="app">
     <div class="header">
       <div class="header-left">
-        <div class="logo">Webhook<span>Inspector</span></div>
+        <div class="logo">User<span>Metadata</span></div>
         <div class="status-badge">
           <div class="status-dot" id="statusDot"></div>
           <span id="statusText">Disconnected</span>
@@ -364,31 +179,30 @@
       </div>
       <div class="header-right">
         <div class="stats">
-          <span>Requests: <strong id="requestCount">0</strong></span>
+          <span>Users: <strong id="userCount">0</strong></span>
           <span>Services: <strong id="serviceCount">0</strong></span>
         </div>
         <button class="btn btn-green" onclick="openModal('services')">Services</button>
-        <button class="btn btn-accent" onclick="openModal('challenge')">Challenge Config</button>
-        <button class="btn btn-accent" onclick="copyWebhookUrl()">Copy Webhook URL</button>
-        <button class="btn btn-danger" onclick="clearRequests()">Clear All</button>
+        <button class="btn btn-accent" onclick="openModal('config')">Config</button>
+        <button class="btn btn-danger" onclick="clearAll()">Clear All</button>
       </div>
     </div>
 
-    <div class="request-list" id="requestList">
+    <div class="user-list" id="userList">
       <div class="list-header">
-        <span>Incoming Requests</span>
+        <span>Users</span>
         <span id="listCount">0</span>
       </div>
     </div>
 
     <div class="detail-panel" id="detailPanel">
       <div class="empty-state" id="emptyState">
-        <div class="empty-state-icon">&#x1f50d;</div>
-        <p>Services must register and pass a challenge before sending webhooks.</p>
+        <div style="font-size:48px;opacity:.3">&#x1f4e1;</div>
+        <p>Waiting for user metadata from your Flutter app. Register a service and start sending data.</p>
         <div class="webhook-url-box" id="webhookUrl" onclick="copyWebhookUrl()"></div>
-        <p style="font-size: 12px; color: var(--text-dim);">Click to copy &middot; Requires x-api-key header</p>
+        <p style="font-size:12px;color:var(--text-dim)">Include <code style="color:var(--cyan)">userId</code> in the JSON body</p>
       </div>
-      <div id="detailContent" style="display: none;"></div>
+      <div id="detailContent" style="display:none"></div>
     </div>
   </div>
 
@@ -405,18 +219,29 @@
   </div>
 
   <script>
-    let requests = [];
+    let users = [];         // { userId, firstSeen, lastSeen, entryCount }
+    let userEntries = {};   // userId -> entries[] (loaded on click)
     let registeredServices = [];
-    let selectedId = null;
+    let selectedUserId = null;
     let ws = null;
     let currentModal = null;
     let currentTab = null;
 
-    const webhookBase = `${location.protocol}//${location.host}/webhook`;
-    document.getElementById("webhookUrl").textContent = webhookBase;
+    const base = `${location.protocol}//${location.host}`;
+    const webhookUrl = `${base}/webhook`;
+    document.getElementById("webhookUrl").textContent = webhookUrl;
+
+    // ---- Colors for user avatars ----
+    const avatarColors = [
+      "#6c5ce7","#00b894","#e17055","#74b9ff","#fdcb6e","#fd79a8","#81ecec","#a29bfe","#55efc4","#fab1a0"
+    ];
+    function colorForUser(uid) {
+      let hash = 0;
+      for (let i = 0; i < uid.length; i++) hash = uid.charCodeAt(i) + ((hash << 5) - hash);
+      return avatarColors[Math.abs(hash) % avatarColors.length];
+    }
 
     // ---- WebSocket ----
-
     function connect() {
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       ws = new WebSocket(`${proto}//${location.host}/ws`);
@@ -431,20 +256,42 @@
       };
       ws.onmessage = (event) => {
         const msg = JSON.parse(event.data);
+
         if (msg.type === "init") {
-          requests = msg.data;
+          users = msg.users || [];
           registeredServices = msg.services || [];
-          renderList();
+          renderUserList();
           updateCounts();
-        } else if (msg.type === "new_request") {
-          requests.unshift(msg.data);
-          renderList(true);
+        }
+        else if (msg.type === "new_entry") {
+          // Update or add user in list
+          const idx = users.findIndex(u => u.userId === msg.userId);
+          if (idx >= 0) {
+            users[idx] = msg.userSummary;
+          } else {
+            users.unshift(msg.userSummary);
+          }
+          // Sort by lastSeen
+          users.sort((a, b) => new Date(b.lastSeen).getTime() - new Date(a.lastSeen).getTime());
+          renderUserList(msg.userId);
           updateCounts();
-          if (!selectedId) selectRequest(msg.data.id);
-        } else if (msg.type === "clear") {
-          requests = []; selectedId = null;
-          renderList(); updateCounts(); showEmpty();
-        } else if (msg.type === "services") {
+
+          // If this user is selected, prepend the entry
+          if (selectedUserId === msg.userId) {
+            if (!userEntries[msg.userId]) userEntries[msg.userId] = [];
+            userEntries[msg.userId].unshift(msg.entry);
+            renderUserDetail(msg.userId, true);
+          }
+        }
+        else if (msg.type === "clear") {
+          users = []; userEntries = {}; selectedUserId = null;
+          renderUserList(); updateCounts(); showEmpty();
+        }
+        else if (msg.type === "users") {
+          users = msg.data;
+          renderUserList(); updateCounts();
+        }
+        else if (msg.type === "services") {
           registeredServices = msg.data;
           updateCounts();
           if (currentModal === "services" && currentTab === "registered") renderModalTab();
@@ -452,104 +299,171 @@
       };
     }
 
-    // ---- Request List ----
+    // ---- User List ----
+    function renderUserList(highlightUserId) {
+      const container = document.getElementById("userList");
+      container.querySelectorAll(".user-item").forEach(el => el.remove());
 
-    function renderList(isNew = false) {
-      const container = document.getElementById("requestList");
-      container.querySelectorAll(".request-item").forEach(el => el.remove());
-
-      requests.forEach((req, i) => {
+      users.forEach(u => {
         const el = document.createElement("div");
-        el.className = `request-item${req.id === selectedId ? " active" : ""}${i === 0 && isNew ? " new-entry" : ""}`;
-        el.onclick = () => selectRequest(req.id);
+        const isNew = u.userId === highlightUserId;
+        el.className = `user-item${u.userId === selectedUserId ? " active" : ""}${isNew ? " new-entry" : ""}`;
+        el.onclick = () => selectUser(u.userId);
 
-        const qs = Object.keys(req.query).length ? "?" + new URLSearchParams(req.query).toString() : "";
-        let badge = "";
-        if (req.serviceName) {
-          const cls = req.verified ? "verified" : "unverified";
-          badge = `<span class="svc-badge ${cls}" title="${escapeHtml(req.serviceName)}">${escapeHtml(req.serviceName)}</span>`;
-        } else {
-          badge = `<span class="svc-badge unknown">no key</span>`;
-        }
+        const color = colorForUser(u.userId);
+        const initials = u.userId.replace(/[^a-zA-Z0-9]/g, "").slice(0, 2);
 
         el.innerHTML = `
-          <span class="method-badge method-${req.method}">${req.method}</span>
-          <div class="request-info">
-            <div class="request-path">${escapeHtml(req.path)}${escapeHtml(qs)}</div>
-            <div class="request-meta">${formatTime(req.timestamp)}</div>
+          <div class="user-avatar" style="background:${color}20;color:${color}">${esc(initials)}</div>
+          <div class="user-info">
+            <div class="user-id">${esc(u.userId)}</div>
+            <div class="user-meta">Last: ${formatTime(u.lastSeen)}</div>
           </div>
-          ${badge}
-          <span class="request-size">${formatSize(req.size)}</span>
+          <span class="user-count">${u.entryCount}</span>
         `;
         container.appendChild(el);
       });
     }
 
-    function selectRequest(id) {
-      selectedId = id;
-      const req = requests.find(r => r.id === id);
-      if (!req) return;
+    async function selectUser(userId) {
+      selectedUserId = userId;
 
-      document.querySelectorAll(".request-item").forEach((el, i) => {
-        el.classList.toggle("active", requests[i]?.id === id);
+      // Highlight in list
+      document.querySelectorAll(".user-item").forEach((el, i) => {
+        el.classList.toggle("active", users[i]?.userId === userId);
       });
 
+      // Fetch entries if not cached
+      if (!userEntries[userId]) {
+        try {
+          const resp = await fetch(`/api/users/${encodeURIComponent(userId)}`);
+          const data = await resp.json();
+          userEntries[userId] = data.entries || [];
+        } catch {
+          userEntries[userId] = [];
+        }
+      }
+
+      renderUserDetail(userId, false);
+    }
+
+    function renderUserDetail(userId, isNewEntry) {
       document.getElementById("emptyState").style.display = "none";
       const content = document.getElementById("detailContent");
       content.style.display = "block";
 
-      const qs = Object.keys(req.query).length ? "?" + new URLSearchParams(req.query).toString() : "";
-      const svcInfo = req.serviceName
-        ? `<span class="svc-badge ${req.verified ? "verified" : "unverified"}" style="font-size:11px;padding:3px 8px;">${escapeHtml(req.serviceName)} (${req.verified ? "verified" : "unverified"})</span>`
-        : `<span class="svc-badge unknown" style="font-size:11px;padding:3px 8px;">no api key</span>`;
+      const user = users.find(u => u.userId === userId);
+      const entries = userEntries[userId] || [];
+      const color = colorForUser(userId);
+      const initials = userId.replace(/[^a-zA-Z0-9]/g, "").slice(0, 2);
 
       content.innerHTML = `
-        <div class="detail-header">
-          <span class="method-badge method-${req.method}">${req.method}</span>
-          <div class="detail-header-info">
-            <div class="detail-path">${escapeHtml(req.path)}${escapeHtml(qs)}</div>
-            <div class="detail-timestamp">
-              ${new Date(req.timestamp).toLocaleString()} &middot; ${formatSize(req.size)} &middot; IP: ${escapeHtml(req.ip)}
-              &middot; ${svcInfo}
+        <div class="user-detail-header">
+          <div class="user-detail-avatar" style="background:${color}20;color:${color}">${esc(initials)}</div>
+          <div class="user-detail-info">
+            <div class="user-detail-id">${esc(userId)}</div>
+            <div class="user-detail-stats">
+              <span>Entries: <strong>${user?.entryCount || entries.length}</strong></span>
+              <span>First seen: <strong>${user ? new Date(user.firstSeen).toLocaleString() : "—"}</strong></span>
+              <span>Last seen: <strong>${user ? new Date(user.lastSeen).toLocaleString() : "—"}</strong></span>
             </div>
           </div>
+          <button class="btn btn-danger" onclick="deleteUser('${esc(userId)}')">Delete User Data</button>
         </div>
-        <div class="detail-sections">
-          ${renderSection("Query Parameters", renderKV(req.query))}
-          ${renderSection("Headers", renderKV(req.headers), Object.keys(req.headers).length)}
-          ${renderBodySection(req)}
+        <div class="entries-container" id="entriesContainer">
+          ${entries.map((e, i) => renderEntryCard(e, i === 0 && isNewEntry)).join("")}
+          ${entries.length === 0 ? '<div class="empty-section" style="text-align:center;padding:40px">No entries yet</div>' : ""}
         </div>
       `;
     }
 
-    function renderSection(title, body, count) {
-      const countHtml = count !== undefined ? `<span class="section-count">${count}</span>` : "";
-      return `<div class="detail-section"><div class="section-title">${title}${countHtml}</div><div class="section-body">${body}</div></div>`;
+    function renderEntryCard(entry, isNew) {
+      const qs = Object.keys(entry.query).length ? "?" + new URLSearchParams(entry.query).toString() : "";
+
+      // Extract the metadata/body to show as preview (skip userId from display)
+      let previewData = entry.body;
+      if (previewData && typeof previewData === "object") {
+        const { userId, user_id, uid, ...rest } = previewData;
+        previewData = rest;
+      }
+
+      let previewHtml = "";
+      if (entry.rawBody && entry.contentType.includes("application/json")) {
+        try {
+          previewHtml = syntaxHighlightJson(JSON.stringify(previewData, null, 2));
+        } catch {
+          previewHtml = esc(entry.rawBody);
+        }
+      } else if (entry.rawBody) {
+        previewHtml = esc(entry.rawBody);
+      }
+
+      const uid = entry.id;
+
+      return `
+        <div class="entry-card${isNew ? " new-card" : ""}">
+          <div class="entry-header">
+            <span class="entry-time">${new Date(entry.timestamp).toLocaleString()}</span>
+            <span class="entry-method ${entry.method}">${entry.method}</span>
+            <span class="entry-path">${esc(entry.path)}${esc(qs)}</span>
+            ${entry.serviceName ? `<span class="entry-svc">${esc(entry.serviceName)}</span>` : ""}
+            <span class="entry-size">${formatSize(entry.size)}</span>
+          </div>
+          ${previewHtml ? `<div class="metadata-preview">${previewHtml}</div>` : ""}
+          <div class="entry-body" id="entry-body-${uid}" style="display:none">
+            <div class="entry-section">
+              <div class="entry-section-title" onclick="toggleSection(this)">
+                Headers <span style="font-size:10px">${Object.keys(entry.headers).length}</span>
+              </div>
+              <div class="entry-section-body">
+                ${renderKV(entry.headers)}
+              </div>
+            </div>
+            <div class="entry-section">
+              <div class="entry-section-title" onclick="toggleSection(this)">
+                Query Parameters <span style="font-size:10px">${Object.keys(entry.query).length}</span>
+              </div>
+              <div class="entry-section-body">
+                ${Object.keys(entry.query).length ? renderKV(entry.query) : '<div class="empty-section">None</div>'}
+              </div>
+            </div>
+            <div class="entry-section">
+              <div class="entry-section-title" onclick="toggleSection(this)">
+                Raw Body
+              </div>
+              <div class="entry-section-body">
+                <div class="body-content">${entry.rawBody ? esc(entry.rawBody) : '<span class="empty-section">Empty</span>'}</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:6px 16px;border-top:1px solid var(--border)">
+            <button class="entry-toggle" onclick="toggleEntryBody('${uid}', this)">Show request details</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleEntryBody(uid, btn) {
+      const el = document.getElementById("entry-body-" + uid);
+      const visible = el.style.display !== "none";
+      el.style.display = visible ? "none" : "block";
+      btn.textContent = visible ? "Show request details" : "Hide request details";
+    }
+
+    function toggleSection(titleEl) {
+      const body = titleEl.nextElementSibling;
+      body.classList.toggle("open");
     }
 
     function renderKV(obj) {
       const keys = Object.keys(obj);
       if (!keys.length) return '<div class="empty-section">None</div>';
       return `<table class="kv-table">${keys.map(k =>
-        `<tr><td class="kv-key">${escapeHtml(k)}</td><td class="kv-value">${escapeHtml(obj[k])}</td></tr>`
+        `<tr><td class="kv-key">${esc(k)}</td><td class="kv-value">${esc(obj[k])}</td></tr>`
       ).join("")}</table>`;
     }
 
-    function renderBodySection(req) {
-      if (!req.rawBody) return renderSection("Body", '<div class="empty-section">No body</div>');
-      let formatted = escapeHtml(req.rawBody);
-      if (req.contentType.includes("application/json")) {
-        try {
-          const parsed = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
-          formatted = syntaxHighlightJson(JSON.stringify(parsed, null, 2));
-        } catch {}
-      }
-      const ct = `<span style="font-size:11px;color:var(--text-dim);text-transform:none;letter-spacing:0;font-weight:400;">${escapeHtml(req.contentType || "unknown")}</span>`;
-      return `<div class="detail-section"><div class="section-title">Body ${ct}</div><div class="section-body"><div class="body-content">${formatted}</div></div></div>`;
-    }
-
     // ---- Modal ----
-
     function openModal(mode) {
       currentModal = mode;
       document.getElementById("modal").classList.remove("hidden");
@@ -558,20 +472,20 @@
         document.getElementById("modalTitle").textContent = "Registered Services";
         currentTab = "registered";
         document.getElementById("modalTabs").innerHTML = `
-          <button class="modal-tab active" onclick="switchModalTab('registered', this)">Registered</button>
-          <button class="modal-tab" onclick="switchModalTab('register-new', this)">Register New</button>
+          <button class="modal-tab active" onclick="switchTab('registered',this)">Registered</button>
+          <button class="modal-tab" onclick="switchTab('register-new',this)">Register New</button>
         `;
-        renderModalTab();
-      } else if (mode === "challenge") {
-        document.getElementById("modalTitle").textContent = "Challenge Config";
-        currentTab = "how-it-works";
+      } else if (mode === "config") {
+        document.getElementById("modalTitle").textContent = "Integration Config";
+        currentTab = "challenge-flow";
         document.getElementById("modalTabs").innerHTML = `
-          <button class="modal-tab active" onclick="switchModalTab('how-it-works', this)">How It Works</button>
-          <button class="modal-tab" onclick="switchModalTab('implement', this)">Implement Challenge</button>
-          <button class="modal-tab" onclick="switchModalTab('curl', this)">cURL Examples</button>
+          <button class="modal-tab active" onclick="switchTab('challenge-flow',this)">Challenge Flow</button>
+          <button class="modal-tab" onclick="switchTab('payload',this)">Payload Format</button>
+          <button class="modal-tab" onclick="switchTab('flutter',this)">Flutter Example</button>
+          <button class="modal-tab" onclick="switchTab('curl',this)">cURL</button>
         `;
-        renderModalTab();
       }
+      renderModalTab();
     }
 
     function closeModal(e) {
@@ -580,7 +494,7 @@
       currentModal = null;
     }
 
-    function switchModalTab(tab, btn) {
+    function switchTab(tab, btn) {
       currentTab = tab;
       document.querySelectorAll(".modal-tab").forEach(t => t.classList.remove("active"));
       btn.classList.add("active");
@@ -589,22 +503,22 @@
 
     function renderModalTab() {
       const body = document.getElementById("modalBody");
-      const base = `${location.protocol}//${location.host}`;
 
+      // ---- Services tabs ----
       if (currentTab === "registered") {
         if (!registeredServices.length) {
-          body.innerHTML = `<div class="svc-empty">No services registered yet. Register one to get started.</div>`;
+          body.innerHTML = '<div class="svc-empty">No services registered yet.</div>';
           return;
         }
         body.innerHTML = `<div class="svc-list">${registeredServices.map(s => `
           <div class="svc-card">
             <div class="svc-card-info">
-              <div class="svc-card-name">${escapeHtml(s.name)}</div>
-              <div class="svc-card-url">${escapeHtml(s.callbackUrl)}</div>
+              <div class="svc-card-name">${esc(s.name)}</div>
+              <div class="svc-card-url">${esc(s.callbackUrl)}</div>
               <div class="svc-card-meta">
-                API Key: <span style="color:var(--cyan);font-family:var(--mono)">${escapeHtml(s.apiKey)}</span>
+                Key: <span style="color:var(--cyan);font-family:var(--mono)">${esc(s.apiKey)}</span>
                 &middot; Requests: ${s.requestCount}
-                ${s.lastSeenAt ? "&middot; Last seen: " + new Date(s.lastSeenAt).toLocaleString() : ""}
+                ${s.lastSeenAt ? "&middot; Last: " + new Date(s.lastSeenAt).toLocaleString() : ""}
               </div>
             </div>
             <span class="svc-card-status ${s.verified ? "verified" : "pending"}">${s.verified ? "Verified" : "Pending"}</span>
@@ -619,135 +533,134 @@
 
       else if (currentTab === "register-new") {
         body.innerHTML = `
-          <div class="reg-form">
-            <div class="cfg-section">
-              <div class="cfg-label">Service Name</div>
-              <input class="reg-input" id="regName" placeholder="e.g. payment-service" />
+          <div class="cfg-section">
+            <div class="cfg-label">Service Name</div>
+            <input class="reg-input" id="regName" placeholder="e.g. flutter-app-backend" />
+          </div>
+          <div class="cfg-section">
+            <div class="cfg-label">Callback URL (must respond to GET ?challenge=...)</div>
+            <input class="reg-input" id="regCallback" placeholder="https://your-backend.com/verify" />
+          </div>
+          <button class="btn-primary" id="regBtn" onclick="registerService()">Register & Verify</button>
+          <div id="regResult"></div>
+        `;
+      }
+
+      // ---- Config tabs ----
+      else if (currentTab === "challenge-flow") {
+        body.innerHTML = `
+          <div class="cfg-section">
+            <div class="cfg-note" style="background:var(--accent-glow);border-color:rgba(108,92,231,.3);color:var(--accent)">
+              Before any service can send user metadata, it must register and pass a challenge-response verification.
             </div>
-            <div class="cfg-section">
-              <div class="cfg-label">Callback URL (must handle GET ?challenge=...)</div>
-              <input class="reg-input" id="regCallback" placeholder="https://your-server.com/webhook-verify" />
-            </div>
-            <button class="btn-primary" id="regBtn" onclick="registerService()">Register & Verify</button>
-            <div id="regResult"></div>
+          </div>
+          <div class="cfg-section">
+            <div class="cfg-label">Flow</div>
+            <div class="cfg-step"><div class="step-num">1</div><div class="step-body"><h4>Register</h4><p>POST <code>${base}/api/services/register</code> with <code>{ "name", "callbackUrl" }</code></p></div></div>
+            <div class="cfg-step"><div class="step-num">2</div><div class="step-body"><h4>Challenge Sent</h4><p>Server sends <code>GET &lt;callbackUrl&gt;?challenge=&lt;token&gt;</code></p></div></div>
+            <div class="cfg-step"><div class="step-num">3</div><div class="step-body"><h4>Echo Back</h4><p>Your service responds with the token as plain text, status 200</p></div></div>
+            <div class="cfg-step"><div class="step-num">4</div><div class="step-body"><h4>Get API Key</h4><p>On success you receive <code>whk_...</code> API key</p></div></div>
+            <div class="cfg-step"><div class="step-num">5</div><div class="step-body"><h4>Send Metadata</h4><p>POST to <code>${base}/webhook</code> with <code>x-api-key</code> header and <code>userId</code> in body</p></div></div>
           </div>
         `;
       }
 
-      else if (currentTab === "how-it-works") {
+      else if (currentTab === "payload") {
         body.innerHTML = `
           <div class="cfg-section">
-            <div class="cfg-note" style="background:var(--accent-glow);border-color:rgba(108,92,231,0.3);color:var(--accent);">
-              Every service must pass a challenge-response handshake before its webhooks are accepted. This prevents unauthorized services from sending data.
-            </div>
-          </div>
-          <div class="cfg-section">
-            <div class="cfg-label">Challenge Flow</div>
-            <div class="cfg-step">
-              <div class="step-num">1</div>
-              <div class="step-body">
-                <h4>Service Registers</h4>
-                <p>POST to <code>${base}/api/services/register</code> with <code>{ "name": "...", "callbackUrl": "..." }</code></p>
-              </div>
-            </div>
-            <div class="cfg-step">
-              <div class="step-num">2</div>
-              <div class="step-body">
-                <h4>Server Sends Challenge</h4>
-                <p>This server sends <code>GET &lt;callbackUrl&gt;?challenge=&lt;random_token&gt;</code> to the service's callback URL.</p>
-              </div>
-            </div>
-            <div class="cfg-step">
-              <div class="step-num">3</div>
-              <div class="step-body">
-                <h4>Service Echoes Challenge</h4>
-                <p>The service must respond with the exact challenge token as <strong>plain text</strong> with a <code>200</code> status.</p>
-              </div>
-            </div>
-            <div class="cfg-step">
-              <div class="step-num">4</div>
-              <div class="step-body">
-                <h4>Service Receives API Key</h4>
-                <p>On success, the registration response includes an <code>apiKey</code> (e.g. <code>whk_abc123...</code>).</p>
-              </div>
-            </div>
-            <div class="cfg-step">
-              <div class="step-num">5</div>
-              <div class="step-body">
-                <h4>Send Webhooks with API Key</h4>
-                <p>Include <code>x-api-key: &lt;your-key&gt;</code> header in all webhook requests to <code>${base}/webhook</code>.</p>
-              </div>
-            </div>
-          </div>
-          <div class="cfg-section">
-            <div class="cfg-label">What Gets Rejected</div>
-            <div class="cfg-note">
-              <ul>
-                <li>Requests without <code>x-api-key</code> header &rarr; <strong>401</strong></li>
-                <li>Requests with invalid API key &rarr; <strong>403</strong></li>
-                <li>Requests from unverified services &rarr; <strong>403</strong></li>
-              </ul>
-            </div>
-          </div>
-        `;
-      }
-
-      else if (currentTab === "implement") {
-        body.innerHTML = `
-          <div class="cfg-section">
-            <div class="cfg-label">Your service needs a challenge endpoint</div>
-            <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">
-              When you register, this server will <code>GET</code> your callback URL with a <code>?challenge=</code> query param.
-              Your server must read it and respond with the token as plain text.
+            <div class="cfg-label">Required: userId</div>
+            <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px">
+              Every webhook must include a <code style="color:var(--cyan)">userId</code> so data is grouped per user. It can be sent in any of these ways:
             </p>
+            <div class="cfg-note"><ul>
+              <li>JSON body: <code>{ "userId": "user_123", ... }</code> (also accepts <code>user_id</code>, <code>uid</code>)</li>
+              <li>Nested: <code>{ "metadata": { "userId": "..." }, ... }</code> or <code>{ "data": { "userId": "..." } }</code></li>
+              <li>Query param: <code>/webhook?userId=user_123</code></li>
+              <li>Header: <code>x-user-id: user_123</code></li>
+              <li>URL path: <code>/webhook/user_123</code> or <code>/webhook/users/user_123</code></li>
+            </ul></div>
           </div>
-
           <div class="cfg-section">
-            <div class="cfg-label">Node.js / Express Example</div>
-            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>app.get('/webhook-verify', (req, res) => {
-  const challenge = req.query.challenge;
-  if (challenge) {
-    return res.status(200).type('text/plain').send(challenge);
-  }
-  res.status(400).send('No challenge provided');
-});</code></div>
-          </div>
-
-          <div class="cfg-section">
-            <div class="cfg-label">Python / Flask Example</div>
-            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>@app.route('/webhook-verify')
-def verify():
-    challenge = request.args.get('challenge')
-    if challenge:
-        return challenge, 200, {'Content-Type': 'text/plain'}
-    return 'No challenge', 400</code></div>
-          </div>
-
-          <div class="cfg-section">
-            <div class="cfg-label">Go Example</div>
-            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>http.HandleFunc("/webhook-verify", func(w http.ResponseWriter, r *http.Request) {
-    challenge := r.URL.Query().Get("challenge")
-    if challenge != "" {
-        w.Header().Set("Content-Type", "text/plain")
-        w.WriteHeader(200)
-        w.Write([]byte(challenge))
-        return
-    }
-    http.Error(w, "No challenge", 400)
-})</code></div>
-          </div>
-
-          <div class="cfg-section">
-            <div class="cfg-label">After verification, send webhooks like this</div>
-            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>// After registration, you receive an apiKey
-fetch('${base}/webhook', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'x-api-key': 'whk_your_api_key_here'
+            <div class="cfg-label">Example Payload (from Flutter)</div>
+            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>{
+  "userId": "user_abc123",
+  "metadata": {
+    "deviceModel": "Pixel 7",
+    "appVersion": "2.4.1",
+    "os": "Android 14",
+    "locale": "en_US",
+    "theme": "dark",
+    "notifications": true
   },
-  body: JSON.stringify({ event: 'order.created', data: { id: 123 } })
-});</code></div>
+  "event": "app_open",
+  "timestamp": "2026-03-30T10:00:00Z"
+}</code></div>
+          </div>
+          <div class="cfg-section">
+            <div class="cfg-label">Response</div>
+            <div class="cfg-code-block"><code>{ "status": "received", "id": "mncw...", "userId": "user_abc123" }</code></div>
+          </div>
+        `;
+      }
+
+      else if (currentTab === "flutter") {
+        body.innerHTML = `
+          <div class="cfg-section">
+            <div class="cfg-label">Dart / Flutter - Send User Metadata</div>
+            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+Future<void> sendUserMetadata({
+  required String userId,
+  required Map<String, dynamic> metadata,
+  String? event,
+}) async {
+  final response = await http.post(
+    Uri.parse('${base}/webhook'),
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': 'whk_your_api_key_here',
+    },
+    body: jsonEncode({
+      'userId': userId,
+      'metadata': metadata,
+      if (event != null) 'event': event,
+      'timestamp': DateTime.now().toUtc().toIso8601String(),
+    }),
+  );
+
+  if (response.statusCode == 200) {
+    print('Metadata sent: \${jsonDecode(response.body)}');
+  } else {
+    print('Failed: \${response.body}');
+  }
+}
+
+// Usage
+await sendUserMetadata(
+  userId: 'user_abc123',
+  event: 'app_open',
+  metadata: {
+    'deviceModel': 'Pixel 7',
+    'appVersion': '2.4.1',
+    'os': 'Android 14',
+    'locale': 'en_US',
+  },
+);</code></div>
+          </div>
+          <div class="cfg-section">
+            <div class="cfg-label">Challenge Endpoint (for your backend)</div>
+            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>// Dart shelf server example
+import 'package:shelf/shelf.dart';
+
+Response handleChallenge(Request request) {
+  final challenge = request.url.queryParameters['challenge'];
+  if (challenge != null) {
+    return Response.ok(challenge,
+      headers: {'Content-Type': 'text/plain'});
+  }
+  return Response(400, body: 'No challenge');
+}</code></div>
           </div>
         `;
       }
@@ -755,98 +668,60 @@ fetch('${base}/webhook', {
       else if (currentTab === "curl") {
         body.innerHTML = `
           <div class="cfg-section">
-            <div class="cfg-label">1. Register a Service</div>
+            <div class="cfg-label">Register Service</div>
             <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>curl -X POST ${base}/api/services/register \\
   -H "Content-Type: application/json" \\
-  -d '{
-    "name": "my-backend",
-    "callbackUrl": "https://my-server.com/webhook-verify"
-  }'</code></div>
+  -d '{"name": "flutter-backend", "callbackUrl": "https://your-server.com/verify"}'</code></div>
           </div>
-
           <div class="cfg-section">
-            <div class="cfg-label">2. Retry Challenge (if first attempt failed)</div>
-            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>curl -X POST ${base}/api/services/SERVICE_ID/verify</code></div>
-          </div>
-
-          <div class="cfg-section">
-            <div class="cfg-label">3. Send a Webhook (with API key)</div>
+            <div class="cfg-label">Send User Metadata</div>
             <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>curl -X POST ${base}/webhook \\
   -H "Content-Type: application/json" \\
-  -H "x-api-key: whk_your_api_key_here" \\
-  -d '{"event": "user.signup", "user": {"name": "John"}}'</code></div>
+  -H "x-api-key: whk_your_key_here" \\
+  -d '{
+    "userId": "user_abc123",
+    "metadata": {"device": "Pixel 7", "appVersion": "2.4.1"},
+    "event": "app_open"
+  }'</code></div>
           </div>
-
           <div class="cfg-section">
-            <div class="cfg-label">4. List All Services</div>
-            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>curl ${base}/api/services</code></div>
+            <div class="cfg-label">Get User Data</div>
+            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>curl ${base}/api/users/user_abc123</code></div>
           </div>
-
           <div class="cfg-section">
-            <div class="cfg-label">5. Delete a Service</div>
-            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>curl -X DELETE ${base}/api/services/SERVICE_ID</code></div>
+            <div class="cfg-label">List All Users</div>
+            <div class="cfg-code-block"><button class="cfg-copy" onclick="copyText(this.parentElement.querySelector('code').textContent)">Copy</button><code>curl ${base}/api/users</code></div>
           </div>
         `;
       }
     }
 
-    // ---- Service Actions ----
-
+    // ---- Actions ----
     async function registerService() {
       const name = document.getElementById("regName").value.trim();
       const callbackUrl = document.getElementById("regCallback").value.trim();
       const resultEl = document.getElementById("regResult");
       const btn = document.getElementById("regBtn");
-
-      if (!name || !callbackUrl) {
-        resultEl.innerHTML = `<div class="reg-result error">Both fields are required.</div>`;
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Verifying...";
-      resultEl.innerHTML = "";
-
+      if (!name || !callbackUrl) { resultEl.innerHTML = '<div class="reg-result error">Both fields are required.</div>'; return; }
+      btn.disabled = true; btn.textContent = "Verifying..."; resultEl.innerHTML = "";
       try {
-        const resp = await fetch("/api/services/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, callbackUrl }),
-        });
+        const resp = await fetch("/api/services/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, callbackUrl }) });
         const data = await resp.json();
-
         if (!resp.ok) {
-          resultEl.innerHTML = `<div class="reg-result error">${escapeHtml(data.error)}</div>`;
+          resultEl.innerHTML = `<div class="reg-result error">${esc(data.error)}</div>`;
         } else if (data.service.verified) {
-          resultEl.innerHTML = `
-            <div class="reg-result success">
-              <strong>Challenge passed!</strong> Service verified.<br>
-              API Key: <code style="color:var(--cyan)">${escapeHtml(data.service.apiKey)}</code><br>
-              <span style="font-size:12px">Include as <code>x-api-key</code> header in webhook requests.</span>
-            </div>`;
+          resultEl.innerHTML = `<div class="reg-result success"><strong>Verified!</strong> API Key: <code style="color:var(--cyan)">${esc(data.service.apiKey)}</code><br><span style="font-size:12px">Use as <code>x-api-key</code> header.</span></div>`;
         } else {
-          resultEl.innerHTML = `
-            <div class="reg-result error">
-              <strong>Challenge failed.</strong><br>
-              ${escapeHtml(data.challenge?.error || "Could not verify the callback URL.")}
-            </div>`;
+          resultEl.innerHTML = `<div class="reg-result error"><strong>Challenge failed.</strong><br>${esc(data.challenge?.error || "Unknown error")}</div>`;
         }
-      } catch (err) {
-        resultEl.innerHTML = `<div class="reg-result error">Network error: ${escapeHtml(err.message)}</div>`;
-      }
-
-      btn.disabled = false;
-      btn.textContent = "Register & Verify";
+      } catch (err) { resultEl.innerHTML = `<div class="reg-result error">Error: ${esc(err.message)}</div>`; }
+      btn.disabled = false; btn.textContent = "Register & Verify";
     }
 
     async function retryChallenge(id) {
       const resp = await fetch(`/api/services/${id}/verify`, { method: "POST" });
       const data = await resp.json();
-      if (data.success) {
-        showToast("Challenge passed! Service verified.");
-      } else {
-        showToast("Challenge failed: " + (data.error || "unknown error"));
-      }
+      showToast(data.success ? "Challenge passed!" : "Failed: " + (data.error || "unknown"));
     }
 
     async function deleteService(id) {
@@ -854,72 +729,43 @@ fetch('${base}/webhook', {
       showToast("Service deleted");
     }
 
-    // ---- Utilities ----
-
-    function updateCounts() {
-      document.getElementById("requestCount").textContent = requests.length;
-      document.getElementById("listCount").textContent = requests.length;
-      document.getElementById("serviceCount").textContent = registeredServices.length;
+    async function deleteUser(userId) {
+      await fetch(`/api/users/${encodeURIComponent(userId)}`, { method: "DELETE" });
+      delete userEntries[userId];
+      if (selectedUserId === userId) { selectedUserId = null; showEmpty(); }
+      showToast("User data deleted");
     }
+
+    function clearAll() { fetch("/api/users", { method: "DELETE" }); }
+    function copyWebhookUrl() { navigator.clipboard.writeText(webhookUrl).then(() => showToast("Webhook URL copied!")); }
+    function copyText(t) { navigator.clipboard.writeText(t).then(() => showToast("Copied!")); }
 
     function showEmpty() {
       document.getElementById("emptyState").style.display = "flex";
       document.getElementById("detailContent").style.display = "none";
     }
 
-    function clearRequests() { fetch("/api/requests", { method: "DELETE" }); }
-
-    function copyWebhookUrl() {
-      navigator.clipboard.writeText(webhookBase).then(() => showToast("Webhook URL copied!"));
-    }
-
-    function copyText(text) {
-      navigator.clipboard.writeText(text).then(() => showToast("Copied!"));
+    function updateCounts() {
+      document.getElementById("userCount").textContent = users.length;
+      document.getElementById("listCount").textContent = users.length;
+      document.getElementById("serviceCount").textContent = registeredServices.length;
     }
 
     function showToast(msg) {
-      const existing = document.querySelector(".toast");
-      if (existing) existing.remove();
-      const el = document.createElement("div");
-      el.className = "toast";
-      el.textContent = msg;
-      document.body.appendChild(el);
+      const existing = document.querySelector(".toast"); if (existing) existing.remove();
+      const el = document.createElement("div"); el.className = "toast"; el.textContent = msg; document.body.appendChild(el);
       setTimeout(() => { el.classList.add("fade-out"); setTimeout(() => el.remove(), 300); }, 2000);
     }
 
-    function formatTime(iso) {
-      return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    }
-
-    function formatSize(bytes) {
-      if (bytes === 0) return "0 B";
-      if (bytes < 1024) return bytes + " B";
-      return (bytes / 1024).toFixed(1) + " KB";
-    }
-
-    function escapeHtml(str) {
-      const d = document.createElement("div");
-      d.textContent = str;
-      return d.innerHTML;
-    }
-
+    function formatTime(iso) { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
+    function formatSize(b) { if (!b) return "0 B"; if (b < 1024) return b + " B"; return (b/1024).toFixed(1) + " KB"; }
+    function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
     function syntaxHighlightJson(json) {
-      return json.replace(
-        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
-        (match) => {
-          let cls = "json-number";
-          if (/^"/.test(match)) cls = /:$/.test(match) ? "json-key" : "json-string";
-          else if (/true|false/.test(match)) cls = "json-boolean";
-          else if (/null/.test(match)) cls = "json-null";
-          return `<span class="${cls}">${match}</span>`;
-        }
-      );
+      return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+        m => { let c="json-number"; if(/^"/.test(m))c=/:$/.test(m)?"json-key":"json-string"; else if(/true|false/.test(m))c="json-boolean"; else if(/null/.test(m))c="json-null"; return `<span class="${c}">${m}</span>`; });
     }
 
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape") closeModal();
-    });
-
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
     connect();
   </script>
 </body>
