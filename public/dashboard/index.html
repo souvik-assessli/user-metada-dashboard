@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Webhook Inspector</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface-2: #1a1a25;
+      --border: #2a2a3a;
+      --text: #e4e4ef;
+      --text-dim: #8888a0;
+      --accent: #6c5ce7;
+      --accent-glow: rgba(108, 92, 231, 0.15);
+      --green: #00b894;
+      --orange: #fdcb6e;
+      --red: #e17055;
+      --blue: #74b9ff;
+      --cyan: #81ecec;
+      --pink: #fd79a8;
+      --radius: 8px;
+      --mono: "SF Mono", "Cascadia Code", "Fira Code", "JetBrains Mono", monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Layout */
+    .app {
+      display: grid;
+      grid-template-rows: 56px 1fr;
+      grid-template-columns: 380px 1fr;
+      height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span { color: var(--accent); }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .status-dot.connected {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(0, 184, 148, 0.5);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .stats strong { color: var(--text); }
+
+    .btn {
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--border);
+    }
+
+    .btn-danger {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .btn-danger:hover {
+      background: rgba(225, 112, 85, 0.15);
+    }
+
+    .btn-copy {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-copy:hover {
+      background: var(--accent-glow);
+    }
+
+    /* Request List (left panel) */
+    .request-list {
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      background: var(--surface);
+    }
+
+    .list-header {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    .request-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .request-item:hover {
+      background: var(--surface-2);
+    }
+
+    .request-item.active {
+      background: var(--accent-glow);
+      border-left: 3px solid var(--accent);
+    }
+
+    .request-item.new-entry {
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(-20px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .method-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      min-width: 52px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .method-GET { background: rgba(0, 184, 148, 0.15); color: var(--green); }
+    .method-POST { background: rgba(116, 185, 255, 0.15); color: var(--blue); }
+    .method-PUT { background: rgba(253, 203, 110, 0.15); color: var(--orange); }
+    .method-PATCH { background: rgba(129, 236, 236, 0.15); color: var(--cyan); }
+    .method-DELETE { background: rgba(225, 112, 85, 0.15); color: var(--red); }
+    .method-HEAD { background: rgba(253, 121, 168, 0.15); color: var(--pink); }
+    .method-OPTIONS { background: rgba(108, 92, 231, 0.15); color: var(--accent); }
+
+    .request-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .request-path {
+      font-family: var(--mono);
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .request-meta {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .request-size {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    /* Detail Panel (right side) */
+    .detail-panel {
+      overflow-y: auto;
+      padding: 0;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--text-dim);
+      gap: 16px;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      opacity: 0.3;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      max-width: 320px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .webhook-url-box {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      color: var(--accent);
+      user-select: all;
+      cursor: pointer;
+    }
+
+    /* Detail content */
+    .detail-header {
+      padding: 20px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .detail-header .method-badge {
+      font-size: 14px;
+      padding: 5px 12px;
+    }
+
+    .detail-header-info {
+      flex: 1;
+    }
+
+    .detail-path {
+      font-family: var(--mono);
+      font-size: 15px;
+      word-break: break-all;
+    }
+
+    .detail-timestamp {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    .detail-sections {
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .detail-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .section-title {
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-dim);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-count {
+      background: var(--border);
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+
+    .section-body {
+      padding: 0;
+    }
+
+    /* Headers table */
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .kv-table tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kv-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .kv-table td {
+      padding: 8px 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      vertical-align: top;
+    }
+
+    .kv-key {
+      color: var(--cyan);
+      white-space: nowrap;
+      width: 1%;
+      padding-right: 24px;
+      font-weight: 600;
+    }
+
+    .kv-value {
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    /* Body display */
+    .body-content {
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .json-key { color: var(--cyan); }
+    .json-string { color: var(--green); }
+    .json-number { color: var(--orange); }
+    .json-boolean { color: var(--pink); }
+    .json-null { color: var(--text-dim); }
+    .json-brace { color: var(--text-dim); }
+
+    /* Query params */
+    .empty-section {
+      padding: 16px;
+      font-size: 13px;
+      color: var(--text-dim);
+      font-style: italic;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--accent);
+      z-index: 100;
+      animation: toastIn 0.3s ease-out;
+      pointer-events: none;
+    }
+
+    @keyframes toastIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .toast.fade-out {
+      animation: toastOut 0.3s ease-in forwards;
+    }
+
+    @keyframes toastOut {
+      to { transform: translateY(20px); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <div class="logo">Webhook<span>Inspector</span></div>
+        <div class="status-badge">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusText">Disconnected</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="stats">
+          <span>Requests: <strong id="requestCount">0</strong></span>
+        </div>
+        <button class="btn btn-copy" onclick="copyWebhookUrl()">Copy Webhook URL</button>
+        <button class="btn btn-danger" onclick="clearRequests()">Clear All</button>
+      </div>
+    </div>
+
+    <!-- Request List -->
+    <div class="request-list" id="requestList">
+      <div class="list-header">
+        <span>Incoming Requests</span>
+        <span id="listCount">0</span>
+      </div>
+    </div>
+
+    <!-- Detail Panel -->
+    <div class="detail-panel" id="detailPanel">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-icon">&#x1f50d;</div>
+        <p>Send a request to your webhook URL and it will appear here in real time.</p>
+        <div class="webhook-url-box" id="webhookUrl" onclick="copyWebhookUrl()"></div>
+        <p style="font-size: 12px; color: var(--text-dim);">Click to copy</p>
+      </div>
+      <div id="detailContent" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script>
+    let requests = [];
+    let selectedId = null;
+    let ws = null;
+
+    const webhookBase = `${location.protocol}//${location.host}/webhook`;
+    document.getElementById("webhookUrl").textContent = webhookBase;
+
+    function connect() {
+      const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${protocol}//${location.host}/ws`);
+
+      ws.onopen = () => {
+        document.getElementById("statusDot").classList.add("connected");
+        document.getElementById("statusText").textContent = "Live";
+      };
+
+      ws.onclose = () => {
+        document.getElementById("statusDot").classList.remove("connected");
+        document.getElementById("statusText").textContent = "Reconnecting...";
+        setTimeout(connect, 2000);
+      };
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+
+        if (msg.type === "init") {
+          requests = msg.data;
+          renderList();
+          updateCount();
+        } else if (msg.type === "new_request") {
+          requests.unshift(msg.data);
+          renderList(true);
+          updateCount();
+          // Auto-select if nothing selected
+          if (!selectedId) {
+            selectRequest(msg.data.id);
+          }
+        } else if (msg.type === "clear") {
+          requests = [];
+          selectedId = null;
+          renderList();
+          updateCount();
+          showEmpty();
+        }
+      };
+    }
+
+    function renderList(isNew = false) {
+      const container = document.getElementById("requestList");
+      const header = container.querySelector(".list-header");
+
+      // Remove all items except header
+      const items = container.querySelectorAll(".request-item");
+      items.forEach((el) => el.remove());
+
+      requests.forEach((req, i) => {
+        const el = document.createElement("div");
+        el.className = `request-item${req.id === selectedId ? " active" : ""}${i === 0 && isNew ? " new-entry" : ""}`;
+        el.onclick = () => selectRequest(req.id);
+
+        const queryStr = Object.keys(req.query).length > 0
+          ? "?" + new URLSearchParams(req.query).toString()
+          : "";
+
+        el.innerHTML = `
+          <span class="method-badge method-${req.method}">${req.method}</span>
+          <div class="request-info">
+            <div class="request-path">${escapeHtml(req.path)}${escapeHtml(queryStr)}</div>
+            <div class="request-meta">${formatTime(req.timestamp)}</div>
+          </div>
+          <span class="request-size">${formatSize(req.size)}</span>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    function selectRequest(id) {
+      selectedId = id;
+      const req = requests.find((r) => r.id === id);
+      if (!req) return;
+
+      // Update list active state
+      document.querySelectorAll(".request-item").forEach((el, i) => {
+        el.classList.toggle("active", requests[i]?.id === id);
+      });
+
+      document.getElementById("emptyState").style.display = "none";
+      const content = document.getElementById("detailContent");
+      content.style.display = "block";
+
+      const queryStr = Object.keys(req.query).length > 0
+        ? "?" + new URLSearchParams(req.query).toString()
+        : "";
+
+      content.innerHTML = `
+        <div class="detail-header">
+          <span class="method-badge method-${req.method}">${req.method}</span>
+          <div class="detail-header-info">
+            <div class="detail-path">${escapeHtml(req.path)}${escapeHtml(queryStr)}</div>
+            <div class="detail-timestamp">${new Date(req.timestamp).toLocaleString()} &middot; ${formatSize(req.size)} &middot; IP: ${escapeHtml(req.ip)}</div>
+          </div>
+        </div>
+        <div class="detail-sections">
+          ${renderQuerySection(req)}
+          ${renderHeadersSection(req)}
+          ${renderBodySection(req)}
+        </div>
+      `;
+    }
+
+    function renderQuerySection(req) {
+      const keys = Object.keys(req.query);
+      return `
+        <div class="detail-section">
+          <div class="section-title">
+            Query Parameters
+            <span class="section-count">${keys.length}</span>
+          </div>
+          <div class="section-body">
+            ${keys.length === 0
+              ? '<div class="empty-section">No query parameters</div>'
+              : `<table class="kv-table">${keys.map(k =>
+                  `<tr><td class="kv-key">${escapeHtml(k)}</td><td class="kv-value">${escapeHtml(req.query[k])}</td></tr>`
+                ).join("")}</table>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHeadersSection(req) {
+      const keys = Object.keys(req.headers);
+      return `
+        <div class="detail-section">
+          <div class="section-title">
+            Headers
+            <span class="section-count">${keys.length}</span>
+          </div>
+          <div class="section-body">
+            <table class="kv-table">${keys.map(k =>
+              `<tr><td class="kv-key">${escapeHtml(k)}</td><td class="kv-value">${escapeHtml(req.headers[k])}</td></tr>`
+            ).join("")}</table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBodySection(req) {
+      if (!req.rawBody) {
+        return `
+          <div class="detail-section">
+            <div class="section-title">Body</div>
+            <div class="section-body">
+              <div class="empty-section">No body</div>
+            </div>
+          </div>
+        `;
+      }
+
+      let formatted = escapeHtml(req.rawBody);
+
+      // Try to syntax-highlight JSON
+      if (req.contentType.includes("application/json")) {
+        try {
+          const parsed = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
+          formatted = syntaxHighlightJson(JSON.stringify(parsed, null, 2));
+        } catch {}
+      }
+
+      return `
+        <div class="detail-section">
+          <div class="section-title">
+            Body
+            <span style="font-size: 11px; color: var(--text-dim); text-transform: none; letter-spacing: 0; font-weight: 400;">${escapeHtml(req.contentType || "unknown")}</span>
+          </div>
+          <div class="section-body">
+            <div class="body-content">${formatted}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function syntaxHighlightJson(json) {
+      return json.replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+        (match) => {
+          let cls = "json-number";
+          if (/^"/.test(match)) {
+            cls = /:$/.test(match) ? "json-key" : "json-string";
+          } else if (/true|false/.test(match)) {
+            cls = "json-boolean";
+          } else if (/null/.test(match)) {
+            cls = "json-null";
+          }
+          return `<span class="${cls}">${match}</span>`;
+        }
+      );
+    }
+
+    function showEmpty() {
+      document.getElementById("emptyState").style.display = "flex";
+      document.getElementById("detailContent").style.display = "none";
+    }
+
+    function updateCount() {
+      document.getElementById("requestCount").textContent = requests.length;
+      document.getElementById("listCount").textContent = requests.length;
+    }
+
+    function clearRequests() {
+      fetch("/api/requests", { method: "DELETE" });
+    }
+
+    function copyWebhookUrl() {
+      navigator.clipboard.writeText(webhookBase).then(() => {
+        showToast("Webhook URL copied!");
+      });
+    }
+
+    function showToast(msg) {
+      const existing = document.querySelector(".toast");
+      if (existing) existing.remove();
+
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.body.appendChild(el);
+
+      setTimeout(() => {
+        el.classList.add("fade-out");
+        setTimeout(() => el.remove(), 300);
+      }, 2000);
+    }
+
+    function formatTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function formatSize(bytes) {
+      if (bytes === 0) return "0 B";
+      if (bytes < 1024) return bytes + " B";
+      return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Start
+    connect();
+  </script>
+</body>
+</html>
