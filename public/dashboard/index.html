@@ -445,6 +445,271 @@
     @keyframes toastOut {
       to { transform: translateY(20px); opacity: 0; }
     }
+
+    /* Tag badge on request items */
+    .tag-badge {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: rgba(108, 92, 231, 0.2);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .tag-badge.hubspot-challenge {
+      background: rgba(253, 203, 110, 0.2);
+      color: var(--orange);
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .modal-overlay.hidden { display: none; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: modalSlide 0.25s ease-out;
+    }
+
+    @keyframes modalSlide {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-dim);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .modal-close:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-tab {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dim);
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .modal-tab:hover { color: var(--text); }
+
+    .modal-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .config-section {
+      margin-bottom: 20px;
+    }
+
+    .config-section:last-child { margin-bottom: 0; }
+
+    .config-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .config-value {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .config-value code {
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .config-copy-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-dim);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .config-copy-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .config-note {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-dim);
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .config-note li {
+      margin-bottom: 4px;
+      margin-left: 16px;
+    }
+
+    .config-note li:last-child { margin-bottom: 0; }
+
+    .config-events {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .config-event-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .config-step {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .config-step:last-child { margin-bottom: 0; }
+
+    .step-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-content {
+      flex: 1;
+    }
+
+    .step-content h4 {
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .step-content p {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .step-content code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: var(--cyan);
+    }
+
+    .challenge-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      background: rgba(0, 184, 148, 0.08);
+      border: 1px solid rgba(0, 184, 148, 0.2);
+      border-radius: var(--radius);
+      font-size: 13px;
+      color: var(--green);
+    }
+
+    .challenge-status.pending {
+      background: rgba(253, 203, 110, 0.08);
+      border-color: rgba(253, 203, 110, 0.2);
+      color: var(--orange);
+    }
   </style>
 </head>
 <body>
@@ -462,6 +727,7 @@
         <div class="stats">
           <span>Requests: <strong id="requestCount">0</strong></span>
         </div>
+        <button class="btn btn-copy" onclick="openConfigModal()">Integration Config</button>
         <button class="btn btn-copy" onclick="copyWebhookUrl()">Copy Webhook URL</button>
         <button class="btn btn-danger" onclick="clearRequests()">Clear All</button>
       </div>
@@ -484,6 +750,24 @@
         <p style="font-size: 12px; color: var(--text-dim);">Click to copy</p>
       </div>
       <div id="detailContent" style="display: none;"></div>
+    </div>
+  </div>
+
+  <!-- Integration Config Modal -->
+  <div class="modal-overlay hidden" id="configModal" onclick="closeConfigModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Integration Config</h2>
+        <button class="modal-close" onclick="closeConfigModal()">&times;</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="modal-tab active" onclick="switchTab('hubspot', this)">HubSpot</button>
+        <button class="modal-tab" onclick="switchTab('generic', this)">Generic Webhook</button>
+        <button class="modal-tab" onclick="switchTab('curl', this)">cURL Examples</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Content injected by JS -->
+      </div>
     </div>
   </div>
 
@@ -552,12 +836,17 @@
           ? "?" + new URLSearchParams(req.query).toString()
           : "";
 
+        const tagHtml = req.tag
+          ? `<span class="tag-badge ${req.tag}">${escapeHtml(req.tag)}</span>`
+          : "";
+
         el.innerHTML = `
           <span class="method-badge method-${req.method}">${req.method}</span>
           <div class="request-info">
             <div class="request-path">${escapeHtml(req.path)}${escapeHtml(queryStr)}</div>
             <div class="request-meta">${formatTime(req.timestamp)}</div>
           </div>
+          ${tagHtml}
           <span class="request-size">${formatSize(req.size)}</span>
         `;
         container.appendChild(el);
@@ -738,6 +1027,221 @@
       div.textContent = str;
       return div.innerHTML;
     }
+
+    // ---- Config Modal ----
+    let configData = null;
+    let activeTab = "hubspot";
+
+    async function openConfigModal() {
+      document.getElementById("configModal").classList.remove("hidden");
+      if (!configData) {
+        const res = await fetch("/api/config");
+        configData = await res.json();
+      }
+      renderTab();
+    }
+
+    function closeConfigModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById("configModal").classList.add("hidden");
+    }
+
+    function switchTab(tab, btn) {
+      activeTab = tab;
+      document.querySelectorAll(".modal-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderTab();
+    }
+
+    function renderTab() {
+      const body = document.getElementById("modalBody");
+      if (!configData) { body.innerHTML = "Loading..."; return; }
+
+      if (activeTab === "hubspot") {
+        const hs = configData.hubspot;
+        body.innerHTML = `
+          <div class="config-section">
+            <div class="challenge-status pending">
+              Auto-responds to HubSpot challenge verification requests
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-label">HubSpot Webhook Target URL</div>
+            <div class="config-value">
+              <code>${escapeHtml(hs.targetUrl)}</code>
+              <button class="config-copy-btn" onclick="copyText('${hs.targetUrl}')">Copy</button>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-label">Setup Steps</div>
+            <div style="padding: 4px 0;">
+              <div class="config-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <h4>Create a HubSpot App</h4>
+                  <p>Go to your HubSpot developer account and create or select an app under <code>App settings</code>.</p>
+                </div>
+              </div>
+              <div class="config-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <h4>Configure Webhook Subscriptions</h4>
+                  <p>Navigate to <code>Webhooks</code> in your app settings. Set the Target URL to the URL above.</p>
+                </div>
+              </div>
+              <div class="config-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <h4>Challenge Verification</h4>
+                  <p>HubSpot will send a <code>GET</code> request with a <code>?challenge=&lt;token&gt;</code> query parameter. This server automatically echoes it back to verify ownership.</p>
+                </div>
+              </div>
+              <div class="config-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                  <h4>Select Event Subscriptions</h4>
+                  <p>Choose which CRM events to subscribe to. All incoming events will appear on this dashboard in real time.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-label">Supported Events</div>
+            <div class="config-events">
+              ${hs.eventsSupported.map(e => `<span class="config-event-tag">${escapeHtml(e)}</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-label">Notes</div>
+            <div class="config-note">
+              <ul>
+                ${hs.notes.map(n => `<li>${escapeHtml(n)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+        `;
+      } else if (activeTab === "generic") {
+        const g = configData.generic;
+        body.innerHTML = `
+          <div class="config-section">
+            <div class="config-label">Webhook URL</div>
+            <div class="config-value">
+              <code>${escapeHtml(g.targetUrl)}</code>
+              <button class="config-copy-btn" onclick="copyText('${g.targetUrl}')">Copy</button>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-label">Accepted Methods</div>
+            <div class="config-events">
+              ${g.methods.map(m => `<span class="config-event-tag">${m}</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-label">How to Connect</div>
+            <div style="padding: 4px 0;">
+              <div class="config-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <h4>Point your service to the webhook URL</h4>
+                  <p>Use the URL above as the webhook/callback endpoint in any third-party service (Stripe, GitHub, Slack, etc.).</p>
+                </div>
+              </div>
+              <div class="config-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <h4>Send any HTTP request</h4>
+                  <p>Supports <code>JSON</code>, <code>form-urlencoded</code>, <code>plain text</code>, or any content type. All headers, query params, and body are captured.</p>
+                </div>
+              </div>
+              <div class="config-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <h4>Watch the dashboard</h4>
+                  <p>Requests appear instantly via WebSocket. Click any request to inspect full details.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-label">Notes</div>
+            <div class="config-note">
+              <ul>
+                ${g.notes.map(n => `<li>${escapeHtml(n)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+        `;
+      } else if (activeTab === "curl") {
+        const base = configData.webhookUrl;
+        body.innerHTML = `
+          <div class="config-section">
+            <div class="config-label">POST JSON</div>
+            <div class="config-value" style="font-size: 12px; line-height: 1.5;">
+              <code>curl -X POST ${escapeHtml(base)} \\
+  -H "Content-Type: application/json" \\
+  -d '{"event": "test", "data": {"key": "value"}}'</code>
+              <button class="config-copy-btn" onclick="copyText(\`curl -X POST ${base} -H &quot;Content-Type: application/json&quot; -d '{&quot;event&quot;: &quot;test&quot;, &quot;data&quot;: {&quot;key&quot;: &quot;value&quot;}}'\`)">Copy</button>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-label">GET with Query Params</div>
+            <div class="config-value" style="font-size: 12px;">
+              <code>curl "${escapeHtml(base)}?source=test&action=ping"</code>
+              <button class="config-copy-btn" onclick="copyText(\`curl &quot;${base}?source=test&action=ping&quot;\`)">Copy</button>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-label">POST Form Data</div>
+            <div class="config-value" style="font-size: 12px;">
+              <code>curl -X POST ${escapeHtml(base)} \\
+  -d "name=John&email=john@example.com"</code>
+              <button class="config-copy-btn" onclick="copyText(\`curl -X POST ${base} -d &quot;name=John&email=john@example.com&quot;\`)">Copy</button>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-label">PUT with Custom Headers</div>
+            <div class="config-value" style="font-size: 12px; line-height: 1.5;">
+              <code>curl -X PUT ${escapeHtml(base)}/orders/123 \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer token123" \\
+  -d '{"status": "completed"}'</code>
+              <button class="config-copy-btn" onclick="copyText(\`curl -X PUT ${base}/orders/123 -H &quot;Content-Type: application/json&quot; -H &quot;Authorization: Bearer token123&quot; -d '{&quot;status&quot;: &quot;completed&quot;}'\`)">Copy</button>
+            </div>
+          </div>
+
+          <div class="config-section">
+            <div class="config-label">HubSpot Challenge Test</div>
+            <div class="config-value" style="font-size: 12px;">
+              <code>curl "${escapeHtml(base)}/hubspot?challenge=test_token_123"</code>
+              <button class="config-copy-btn" onclick="copyText(\`curl &quot;${base}/hubspot?challenge=test_token_123&quot;\`)">Copy</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => showToast("Copied!"));
+    }
+
+    // Close modal on Escape
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.getElementById("configModal").classList.add("hidden");
+      }
+    });
+
+    // ---- Tag rendering in list ----
 
     // Start
     connect();

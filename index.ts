@@ -22,6 +22,7 @@ interface CapturedRequest {
   contentType: string;
   ip: string;
   size: number;
+  tag: string | null;
 }
 
 function generateId(): string {
@@ -44,11 +45,69 @@ app.delete("/api/requests", (c) => {
   return c.json({ ok: true });
 });
 
+// HubSpot challenge verification
+// When HubSpot validates a webhook URL, it sends GET with ?challenge=xxx
+// We must respond with the challenge value directly
+app.get("/webhook/hubspot", handleHubspotChallenge);
+app.get("/webhook/hubspot/*", handleHubspotChallenge);
+
+function handleHubspotChallenge(c: any) {
+  const challenge = c.req.query("challenge");
+  if (challenge) {
+    // Log it as a captured request too
+    captureAndBroadcast(c, "hubspot-challenge");
+    // HubSpot expects the challenge echoed back as plain text with 200
+    return c.text(challenge, 200);
+  }
+  // If no challenge param, treat as normal webhook
+  return handleWebhook(c);
+}
+
+// API: get server config for integration modal
+app.get("/api/config", (c) => {
+  const host = c.req.header("host") || `localhost:${port}`;
+  const proto = c.req.header("x-forwarded-proto") || "http";
+  const baseUrl = `${proto}://${host}`;
+  return c.json({
+    webhookUrl: `${baseUrl}/webhook`,
+    hubspot: {
+      targetUrl: `${baseUrl}/webhook/hubspot`,
+      challengeUrl: `${baseUrl}/webhook/hubspot`,
+      eventsSupported: [
+        "contact.creation",
+        "contact.propertyChange",
+        "contact.deletion",
+        "company.creation",
+        "company.propertyChange",
+        "company.deletion",
+        "deal.creation",
+        "deal.propertyChange",
+        "deal.deletion",
+      ],
+      notes: [
+        "HubSpot sends a GET request with ?challenge=<token> to verify the URL",
+        "This server automatically responds with the challenge token",
+        "After verification, HubSpot sends POST requests with event payloads",
+        "Signature validation header: X-HubSpot-Signature-v3",
+      ],
+    },
+    generic: {
+      targetUrl: `${baseUrl}/webhook`,
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+      notes: [
+        "Accepts any HTTP method and content type",
+        "All requests are captured and displayed on the dashboard",
+        "Responds with 200 JSON { status: 'received', id: '...' }",
+      ],
+    },
+  });
+});
+
 // Webhook catch-all: capture ANY method to /webhook or /webhook/*
 app.all("/webhook", handleWebhook);
 app.all("/webhook/*", handleWebhook);
 
-async function handleWebhook(c: any) {
+async function captureAndBroadcast(c: any, tag?: string): Promise<CapturedRequest> {
   const url = new URL(c.req.url);
   const query: Record<string, string> = {};
   url.searchParams.forEach((v, k) => (query[k] = v));
@@ -87,6 +146,7 @@ async function handleWebhook(c: any) {
     contentType,
     ip: c.req.header("x-forwarded-for") || "unknown",
     size: new TextEncoder().encode(rawBody).length,
+    tag: tag || null,
   };
 
   capturedRequests.unshift(captured);
@@ -94,9 +154,12 @@ async function handleWebhook(c: any) {
     capturedRequests.pop();
   }
 
-  // Broadcast to all connected dashboard clients
   broadcast({ type: "new_request", data: captured });
+  return captured;
+}
 
+async function handleWebhook(c: any) {
+  const captured = await captureAndBroadcast(c);
   return c.json({ status: "received", id: captured.id }, 200);
 }
 
